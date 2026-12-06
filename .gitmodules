@@ -1,3 +1,9 @@
 [submodule "KernelSU"]
 	path = KernelSU-Next
 	url = https://github.com/KernelSU-Next/KernelSU-Next
+[submodule "KernelSU-tiann"]
+	path = KernelSU
+	url = https://github.com/tiann/KernelSU
+[submodule "SukiSU-Ultra"]
+	path = SukiSU-Ultra
+	url = https://github.com/SukiSU-Ultra/SukiSU-Ultra
