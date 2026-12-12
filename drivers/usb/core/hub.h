@@ -69,12 +69,19 @@ struct usb_hub {
 	u8			indicator[USB_MAXCHILDREN];
 	struct delayed_work	leds;
 	struct delayed_work	init_work;
-	struct delayed_work	post_resume_work;
 	struct work_struct      events;
 	spinlock_t		irq_urb_lock;
 	struct timer_list	irq_urb_retry;
 	struct usb_port		**ports;
 	struct list_head        onboard_hub_devs;
+	/*
+	 * Keep this member last. Samsung's prebuilt vendor modules (xhci-exynos)
+	 * read hub->ports using the struct usb_hub layout of the 6.1.93 vendor
+	 * kernel, which has no post_resume_work. Placing it before ports shifts
+	 * ports by sizeof(struct delayed_work) and the module dereferences NULL
+	 * (kernel panic on the first OTG connection).
+	 */
+	struct delayed_work	post_resume_work;
 };
 
 /**
