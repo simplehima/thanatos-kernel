@@ -26,6 +26,14 @@ config USB_UHCI_BIG_ENDIAN_MMIO
 config USB_UHCI_BIG_ENDIAN_DESC
 	bool
 
+config THANATOS_OTG_UNLOCK
+	bool "Thanatos: unblock USB host mode (Samsung usb_notify first-boot block)"
+	default y
+	help
+	  Samsung's usb_notify module boots with the USB host role blocked until
+	  userspace writes usb_sl. Custom ROMs never do, so OTG does nothing. This
+	  clears that state once at boot. Say Y on the Galaxy A55.
+
 menuconfig USB_SUPPORT
 	bool "USB support"
 	depends on HAS_IOMEM
