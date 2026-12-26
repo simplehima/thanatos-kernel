@@ -1,0 +1,6 @@
+id=otg_unlock
+name=Thanatos OTG unlock
+version=1.0
+versionCode=1
+author=Hima
+description=Clears the Samsung usb_notify first-boot host block (usb_sl INIT_STATE) so USB OTG host mode works.
