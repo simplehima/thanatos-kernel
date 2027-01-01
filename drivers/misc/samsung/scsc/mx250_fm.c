@@ -37,7 +37,7 @@ static struct scsc_mx_fm_client *fm_client;
 /* service to start */
 static int service_id = SCSC_SERVICE_ID_FM;
 
-static DEFINE_MUTEX(ss_lock);
+static DEFINE_MUTEX(scsc_ss_lock);
 
 static u8 fm_client_failure_notification(struct scsc_service_client *client, struct mx_syserr_decode *err)
 {
@@ -51,9 +51,9 @@ static bool fm_client_stop_on_failure(struct scsc_service_client *client, struct
 {
 	(void)client;
 	(void)err;
-	mutex_lock(&ss_lock);
+	mutex_lock(&scsc_ss_lock);
 	fm_client->fm_api_available = false;
-	mutex_unlock(&ss_lock);
+	mutex_unlock(&scsc_ss_lock);
 	SCSC_TAG_DEBUG(FM, "OK\n");
 	return false;
 }
@@ -276,23 +276,23 @@ static int mx250_fm_re(bool ldo_on)
 {
 	int r;
 
-	mutex_lock(&ss_lock);
+	mutex_lock(&scsc_ss_lock);
 	SCSC_TAG_DEBUG(FM, "mx250: %s\n", __func__);
 	if (!fm_client) {
 		SCSC_TAG_ERR(FM, "fm_client = NULL\n");
-		mutex_unlock(&ss_lock);
+		mutex_unlock(&scsc_ss_lock);
 		return -ENODEV;
 	}
 
 	if (!fm_client->fm_api_available) {
 		SCSC_TAG_WARNING(FM, "FM LDO API unavailable\n");
-		mutex_unlock(&ss_lock);
+		mutex_unlock(&scsc_ss_lock);
 		return -EAGAIN;
 	}
 	fm_client->ldo_on = ldo_on;
 	reinit_completion(&fm_client->fm_client_work_completion);
 	r = fm_client_wq_start_blocking();
-	mutex_unlock(&ss_lock);
+	mutex_unlock(&scsc_ss_lock);
 	return r;
 
 }
@@ -328,13 +328,13 @@ void mx250_fm_set_params(struct wlbt_fm_params *info)
 	if (!info)
 		return;
 
-	mutex_lock(&ss_lock);
+	mutex_lock(&scsc_ss_lock);
 
 	SCSC_TAG_INFO(FM, "freq %u\n", info->freq);
 
 	mxman_fm_set_params(info);
 
-	mutex_unlock(&ss_lock);
+	mutex_unlock(&scsc_ss_lock);
 }
 EXPORT_SYMBOL(mx250_fm_set_params);
 
@@ -346,11 +346,11 @@ void fm_client_module_probe(struct scsc_mx_module_client *module_client, struct 
 
 	SCSC_TAG_INFO(FM, "probe\n");
 
-	mutex_lock(&ss_lock);
+	mutex_lock(&scsc_ss_lock);
 	if (reason == SCSC_MODULE_CLIENT_REASON_HW_PROBE) {
 		fm_client = kzalloc(sizeof(*fm_client), GFP_KERNEL);
 		if (!fm_client) {
-			mutex_unlock(&ss_lock);
+			mutex_unlock(&scsc_ss_lock);
 			return;
 		}
 		init_completion(&fm_client->fm_client_work_completion);
@@ -362,7 +362,7 @@ void fm_client_module_probe(struct scsc_mx_module_client *module_client, struct 
 	}
 	fm_client->fm_api_available = true;
 	SCSC_TAG_DEBUG(FM, "OK\n");
-	mutex_unlock(&ss_lock);
+	mutex_unlock(&scsc_ss_lock);
 }
 
 void fm_client_module_remove(struct scsc_mx_module_client *module_client, struct scsc_mx *mx,
@@ -373,15 +373,15 @@ void fm_client_module_remove(struct scsc_mx_module_client *module_client, struct
 
 	SCSC_TAG_INFO(FM, "remove\n");
 
-	mutex_lock(&ss_lock);
+	mutex_lock(&scsc_ss_lock);
 	if (reason == SCSC_MODULE_CLIENT_REASON_HW_REMOVE) {
 		if (!fm_client) {
-			mutex_unlock(&ss_lock);
+			mutex_unlock(&scsc_ss_lock);
 			return;
 		}
 		if (fm_client->mx != mx) {
 			SCSC_TAG_ERR(FM, "fm_client->mx != mx\n");
-			mutex_unlock(&ss_lock);
+			mutex_unlock(&scsc_ss_lock);
 			return;
 		}
 		fm_client_wq_deinit();
@@ -389,7 +389,7 @@ void fm_client_module_remove(struct scsc_mx_module_client *module_client, struct
 		fm_client = NULL;
 	}
 	SCSC_TAG_DEBUG(FM, "OK\n");
-	mutex_unlock(&ss_lock);
+	mutex_unlock(&scsc_ss_lock);
 }
 
 /* FM client driver registration */

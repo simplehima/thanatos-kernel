@@ -159,13 +159,17 @@ int dwc3_host_init(struct dwc3 *dwc)
 	return 0;
 err:
 	platform_device_put(xhci);
+	dwc->xhci = NULL;
 	return ret;
 }
 
 void dwc3_host_exit(struct dwc3 *dwc)
 {
 	pr_info("%s called\n", __func__);
-	dwc3_enable_susphy(dwc, false);
+	if (!dwc->xhci)
+		return;
+
+	dwc3_enable_susphy(dwc, true);
 	platform_device_unregister(dwc->xhci);
 	dwc->xhci = NULL;
 }
